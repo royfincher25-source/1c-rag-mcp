@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Copy, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/lib/hooks/useToast";
-import { getDataType, tryParseJson } from "@/utils/jsonUtils";
+import { getDataType, tryParseJson, copyToClipboard } from "@/utils/jsonUtils";
 
 interface JsonViewProps {
   data: unknown;
@@ -49,9 +49,9 @@ const JsonView = memo(
         : data;
     }, [data]);
 
-    const handleCopy = useCallback(() => {
+    const handleCopy = useCallback(async () => {
       try {
-        navigator.clipboard.writeText(
+        await copyToClipboard(
           typeof normalizedData === "string"
             ? normalizedData
             : JSON.stringify(normalizedData, null, 2),

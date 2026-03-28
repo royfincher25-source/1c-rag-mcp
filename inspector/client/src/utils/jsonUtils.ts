@@ -206,3 +206,19 @@ export function getValueAtPath(
 
   return defaultValue;
 }
+
+/**
+ * Copies text to clipboard with error handling
+ * @param text The text to copy
+ * @returns Promise that resolves to true on success, or throws an error on failure
+ */
+export async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    throw new Error(
+      `Failed to copy to clipboard: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}

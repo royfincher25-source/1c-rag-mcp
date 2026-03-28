@@ -130,5 +130,12 @@ secrets.json
 *.mcp
 mcp-data/
 qdrant_storage/
-embeddings/
+
+# Embeddings - models cache (keep config and code)
 embeddings/models/
+embeddings/*.lock
+embeddings/models/.locks/
+embeddings/models/.no_exist/
+
+# Qwen IDE settings
+.qwen/

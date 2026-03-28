@@ -1,11 +1,13 @@
+import json
+import logging
+import os
+from typing import List, Optional
+
+import torch
+import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from sentence_transformers import SentenceTransformer, LoggingHandler
-import logging
-import json
-import os
-import uvicorn
-from typing import List, Optional
+from sentence_transformers import LoggingHandler, SentenceTransformer
 
 app = FastAPI(title="Configurable Embeddings Service",
               description="API for generating embeddings with configurable models")
@@ -67,7 +69,7 @@ try:
         f"Model {model_name} loaded successfully with {model_dimensions} dimensions")
 except Exception as e:
     logger.error(f"Failed to load model: {e}")
-    raise e
+    raise
 
 
 @app.post("/embed")
@@ -80,24 +82,26 @@ async def generate_embeddings(request: EmbeddingRequest):
         if not texts:
             raise HTTPException(status_code=400, detail="No texts provided")
 
-        # Generate embeddings with different parameters based on model capabilities
-        if supports_task:
-            embeddings = model.encode(
-                texts,
-                task=task,
-                prompt_name=task,
-                normalize_embeddings=True,
-                output_value="sentence_embedding",
-                precision="float32",
-                convert_to_numpy=True
-            )
-        else:
-            # For models that don't support task parameter (like all-MiniLM-L6-v2)
-            embeddings = model.encode(
-                texts,
-                normalize_embeddings=True,
-                convert_to_numpy=True
-            )
+        # Используем torch.no_grad() для экономии памяти
+        with torch.no_grad():
+            # Generate embeddings with different parameters based on model capabilities
+            if supports_task:
+                embeddings = model.encode(
+                    texts,
+                    task=task,
+                    prompt_name=task,
+                    normalize_embeddings=True,
+                    output_value="sentence_embedding",
+                    precision="float32",
+                    convert_to_numpy=True
+                )
+            else:
+                # For models that don't support task parameter (like all-MiniLM-L6-v2)
+                embeddings = model.encode(
+                    texts,
+                    normalize_embeddings=True,
+                    convert_to_numpy=True
+                )
 
         # Convert embeddings to list for JSON serialization
         embeddings_list = embeddings.tolist()
@@ -110,6 +114,9 @@ async def generate_embeddings(request: EmbeddingRequest):
             "input_texts": texts
         }
 
+    except ValueError as e:
+        logger.error(f"Invalid input data: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logger.error(f"Error generating embeddings: {e}")
         raise HTTPException(status_code=500, detail=str(e))

@@ -1,11 +1,11 @@
 # Конфигурация для loader
 import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
-EMBEDDING_SERVICE_URL = os.getenv(
-    "EMBEDDING_SERVICE_URL", "http://localhost:5000")
+EMBEDDING_SERVICE_URL = os.getenv("EMBEDDING_SERVICE_URL", "http://localhost:5000")
 QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "1c_rag")

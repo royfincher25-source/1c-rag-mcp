@@ -344,7 +344,11 @@ const App = () => {
   }, [sseUrl]);
 
   useEffect(() => {
-    fetch(`${getMCPProxyAddress(config)}/config`)
+    const abortController = new AbortController();
+
+    fetch(`${getMCPProxyAddress(config)}/config`, {
+      signal: abortController.signal,
+    })
       .then((response) => response.json())
       .then((data) => {
         setEnv(data.defaultEnvironment);
@@ -355,9 +359,16 @@ const App = () => {
           setArgs(data.defaultArgs);
         }
       })
-      .catch((error) =>
-        console.error("Error fetching default environment:", error),
-      );
+      .catch((error) => {
+        if (error instanceof Error && error.name === "AbortError") {
+          return; // Игнорируем ошибку отмены запроса
+        }
+        console.error("Error fetching default environment:", error);
+      });
+
+    return () => {
+      abortController.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

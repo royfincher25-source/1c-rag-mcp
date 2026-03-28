@@ -25,8 +25,8 @@ alt="Демонстрация запуска и использования MCP �
 
 Клонируете репозиторий, переходите в папку проект и запускаете скрипт, который запустит сборку докер-образов и затем сами контейнеры:
 ```
-git clone https://github.com/FSerg/mcp-1c-v1.git
-cd mcp-1c-v1
+git clone https://github.com/royfincher25-source/1c-rag-mcp.git
+cd 1c-rag-mcp
 ./start.sh
 ```
 В зависимости от скорости машинки и интернета это может быть от нескольких минут, до десятков минут. В основном из-за того что библиотека SentenceTransformers, которая используется для генерации эмбеддингов, будет скачивать torch, cuda (итоговый image получается 6+ Гб).
@@ -46,7 +46,7 @@ docker-compose logs -f embedding-service
 
 По умолчанию в embeddings/config.json прописана легковесная модель `all-MiniLM-L6-v2`, которая дает приемлемый результат. После того как с ней все запуститься и будет работать, то можно поменять в конфиг и прописать модельку по-современней и по бенчмаркам более крутую `Qwen/Qwen3-Embedding-0.6B`, которая дает более качественные эмбеддинги, соответственно более точный поиск на менее четкий запрос (нужно будет перезапустить контейнер `embedding-service`).
 
-![Тест MCP через HTTP-клиент](https://github.com/FSerg/mcp-1c-v1/blob/main/article/screen-config.png?raw=true)
+![Тест MCP через HTTP-клиент](https://github.com/royfincher25-source/1c-rag-mcp/blob/main/article/screen-config.png?raw=true)
 
 Теперь выгружаем описание конфигурации с помощью внешней обработки: [ПолучитьТекстСтруктурыКонфигурацииФайлами.epf](https://infostart.ru/1c/tools/2407674/)
 
@@ -54,7 +54,7 @@ docker-compose logs -f embedding-service
 - сколько выгружать объектов каждого типа (делал чисто для тестов, чтобы не выгружать сразу все объекты), поставьте 9999, если выгружаете всё.
 - сколько выгружать описаний составных типов (если у какого-то объекта более 10-20 типов, то лучше выгрузить это как "составной" тип)
 
-![Обработка 1С](https://github.com/FSerg/mcp-1c-v1/blob/main/article/screen-1c.png?raw=true)
+![Обработка 1С](https://github.com/royfincher25-source/1c-rag-mcp/blob/main/article/screen-1c.png?raw=true)
 
 Обработка сформирует zip-архив в котором будет табличка `objects.csv` c перечнем всех объектов и рядом пачка маркдаун-файлов с описанием каждого объекта.
 
@@ -81,7 +81,7 @@ docker-compose logs -f embedding-service
   "limit": 3
 }
 ```
-![Тест MCP через HTTP-клиент](https://github.com/FSerg/mcp-1c-v1/blob/main/article/screen-insomnia.png?raw=true)
+![Тест MCP через HTTP-клиент](https://github.com/royfincher25-source/1c-rag-mcp/blob/main/article/screen-insomnia.png?raw=true)
 
 ### Использование
 Все, можно прописать MCP в настройках проекта вашей IDE.
@@ -96,7 +96,7 @@ docker-compose logs -f embedding-service
 ```json
 {
     "servers": {
-        "my-1c-mcp-server": {
+        "1c-rag-mcp": {
             "headers": {
                 "x-collection-name": "my_vector_collection"
             },
@@ -110,7 +110,7 @@ docker-compose logs -f embedding-service
 ```json
 {
     "servers": {
-        "my-1c-mcp-server": {
+        "1c-rag-mcp": {
             "headers": {
                 "x-collection-name": "my_vector_collection"
             },

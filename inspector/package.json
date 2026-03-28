@@ -45,20 +45,20 @@
     "@modelcontextprotocol/inspector-client": "^0.14.0",
     "@modelcontextprotocol/inspector-server": "^0.14.0",
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "concurrently": "^9.0.1",
     "open": "^10.1.0",
     "shell-quote": "^1.8.2",
     "spawn-rx": "^5.1.2",
-    "ts-node": "^10.9.2",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
     "@types/node": "^22.7.5",
     "@types/shell-quote": "^1.7.5",
+    "concurrently": "^9.0.1",
     "jest-fixed-jsdom": "^0.0.9",
     "prettier": "3.3.3",
     "rimraf": "^6.0.1",
+    "ts-node": "^10.9.2",
     "typescript": "^5.4.2"
   }
 }
