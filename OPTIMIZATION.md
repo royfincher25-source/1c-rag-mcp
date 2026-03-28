@@ -261,3 +261,35 @@ curl -X POST http://localhost:8001/search \
 1. Проверьте размер qdrant_storage
 2. Включите оптимизацию сегментов Qdrant
 3. Используйте SSD для хранилища
+
+---
+
+## 🗂️ Сжатие VHDX файла Docker Desktop
+
+Если Docker занимает >100 GB на диске, выполните сжатие VHDX файла.
+
+**Путь к файлу:** `dosker\DockerDesktopWSL\disk\docker_data.vhdx`
+
+### Быстрая команда (от администратора!)
+
+```powershell
+# Остановить Docker и WSL
+taskkill /F /IM com.docker.backend.exe
+wsl --shutdown
+
+# Создать скрипт и запустить сжатие
+@"
+select vdisk file="dosker\DockerDesktopWSL\disk\docker_data.vhdx"
+attach vdisk readonly
+compact vdisk
+detach vdisk
+exit
+"@ | Out-File -FilePath compact.txt
+
+Start-Process diskpart -ArgumentList '/s compact.txt' -Verb RunAs -Wait
+del compact.txt
+```
+
+**Ожидаемый результат:** 100-120 GB → 15-25 GB (~80-100 GB освобождено)
+
+📖 **[Полная инструкция →](docs/VHDX_COMPACT.md)**
