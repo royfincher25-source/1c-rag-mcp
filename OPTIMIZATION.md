@@ -293,3 +293,57 @@ del compact.txt
 **Ожидаемый результат:** 100-120 GB → 15-25 GB (~80-100 GB освобождено)
 
 📖 **[Полная инструкция →](docs/VHDX_COMPACT.md)**
+
+---
+
+## 💾 Ограничение памяти Vmmem (WSL2)
+
+Процесс **Vmmem** (WSL2) может потреблять много ОЗУ. Для ограничения:
+
+### Создание файла .wslconfig
+
+**Путь:** `%USERPROFILE%\.wslconfig` (обычно `C:\Users\<user>\.wslconfig`)
+
+```ini
+[wsl2]
+# Ограничение памяти (по умолчанию до 50% RAM ПК)
+memory=4GB
+
+# Ограничение процессоров
+processors=4
+
+# Размер файла подкачки
+swap=2GB
+
+# Освобождать память при простое
+pageReporting=true
+```
+
+### Применить настройки
+
+```powershell
+# Перезапустить WSL
+wsl --shutdown
+
+# Запустить Docker Desktop
+Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+```
+
+### Проверить результат
+
+```powershell
+# Потребление памяти Vmmem
+Get-Process Vmmem* | Select-Object Name, @{Name='Memory(GB)';Expression={[math]::Round($_.WorkingSet/1GB,2)}}
+
+# Использование памяти контейнерами
+docker stats --no-stream
+```
+
+### Рекомендуемые значения
+
+| RAM ПК | memory= | processors= |
+|--------|---------|-------------|
+| 8 GB   | 3GB     | 2           |
+| 16 GB  | 4GB     | 4           |
+| 32 GB  | 8GB     | 6           |
+| 64 GB+ | 12GB    | 8           |
