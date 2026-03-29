@@ -1,0 +1,28 @@
+# Шаблон файла конфигурации WSL2
+# Скопируйте этот файл в %USERPROFILE%\.wslconfig
+
+[wsl2]
+# Ограничение памяти для WSL2 (по умолчанию использует до 50% RAM ПК)
+# Рекомендуемые значения:
+# - 8 GB RAM ПК:   memory=3GB
+# - 16 GB RAM ПК:  memory=4GB
+# - 32 GB RAM ПК:  memory=8GB
+# - 64 GB+ RAM ПК: memory=12GB
+memory=4GB
+
+# Ограничение процессоров (по умолчанию использует все ядра)
+# Рекомендуемые значения:
+# - 4 ядра:   processors=2
+# - 8 ядер:   processors=4
+# - 12 ядер:  processors=6
+# - 16 ядер+: processors=8
+processors=4
+
+# Размер файла подкачки
+swap=2GB
+
+# Освобождать память при простое
+pageReporting=true
+
+# Отключить графический интерфейс WSL (если не нужен)
+guiApplications=false
