@@ -3,3 +3,4 @@ pandas
 streamlit
 requests
 python-dotenv
+tenacity  # Для retry логики

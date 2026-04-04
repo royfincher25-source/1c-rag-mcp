@@ -8,19 +8,17 @@ RUN apt-get update && apt-get install -y \
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
-COPY requirements.txt .
+# Copy common module first (needed by mcp/config.py)
+COPY common/ /app/common/
+
+# Copy MCP server code
+COPY mcp/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
-COPY . .
+COPY mcp/ .
 
 # Expose port
 EXPOSE 8001
 
-# Health check
-# HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-#     CMD curl -f http://localhost:8000/health || exit 1
-
 # Run the application
-CMD ["python", "mcp_server.py"]
+CMD ["python", "server.py"]

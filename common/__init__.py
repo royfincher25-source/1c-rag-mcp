@@ -18,6 +18,14 @@ from .config import (COLLECTION_NAME, DEFAULT_SEARCH_LIMIT,
 from .exceptions import (ConfigurationError, DataValidationError,
                          EmbeddingServiceError, MCP1CError, QdrantError,
                          SearchError)
+from .mcp_exceptions import (
+    CollectionNotFoundError,
+    EmbeddingServiceError as MCPEmbeddingServiceError,
+    MCPError,
+    QdrantError as MCPQdrantError,
+    SearchError as MCPSearchError,
+    ValidationError,
+)
 
 __all__ = [
     # Configuration
@@ -48,4 +56,11 @@ __all__ = [
     "SearchError",
     "QdrantError",
     "DataValidationError",
+    # MCP structured errors
+    "MCPError",
+    "CollectionNotFoundError",
+    "MCPEmbeddingServiceError",
+    "MCPQdrantError",
+    "MCPSearchError",
+    "ValidationError",
 ]

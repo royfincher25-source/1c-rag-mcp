@@ -35,6 +35,16 @@ services:
     volumes:
       - ./embeddings/config.json:/app/config.json:ro
       - ./embeddings/models:/root/.cache/huggingface/hub
+    # GPU support (раскомментируйте если есть NVIDIA GPU)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    #     limits:
+    #       memory: 4G
     healthcheck:
       test: ["CMD", "curl", "-f", "http://embedding-service:5000/health"]
       interval: 30s
@@ -53,7 +63,9 @@ services:
 
   # Сервис загрузки данных
   loader:
-    build: ./loader
+    build:
+      context: .
+      dockerfile: loader/Dockerfile
     container_name: loader
     ports:
       - "8501:8501"
@@ -61,8 +73,9 @@ services:
       - EMBEDDING_SERVICE_URL=http://embedding-service:5000
       - QDRANT_HOST=qdrant
       - QDRANT_PORT=6333
-      - ROW_BATCH_SIZE=100
-      - EMBEDDING_BATCH_SIZE=32
+      # Оптимизированные параметры батчинга для быстрой загрузки
+      - ROW_BATCH_SIZE=500        # Увеличено с 100 до 500 (5x быстрее)
+      - EMBEDDING_BATCH_SIZE=256  # Увеличено с 32 до 256 (максимум сервиса)
     depends_on:
       - qdrant
       - embedding-service
@@ -71,13 +84,22 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1G
+          memory: 2G              # Увеличено с 1G до 2G для больших батчей
         reservations:
-          memory: 512M
+          memory: 1G              # Увеличено с 512M до 1G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
 
   # MCP RAG сервер
   mcp-server:
-    build: ./mcp
+    build:
+      context: .
+      dockerfile: mcp/Dockerfile
     container_name: mcp-server
     ports:
       - "8001:8001"
@@ -123,6 +145,27 @@ services:
           memory: 512M
         reservations:
           memory: 256M
+
+  # Qdrant Web UI
+  qdrant-webui:
+    build: ./qdrant-webui
+    container_name: qdrant-webui
+    ports:
+      - "8502:8502"
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    depends_on:
+      - qdrant
+    networks:
+      - mcp-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    restart: unless-stopped
 
 networks:
   mcp-network:

@@ -9,12 +9,15 @@ RUN apt-get update && apt-get install -y \
 # Создание рабочей директории
 WORKDIR /app
 
+# Копирование common модуля (нужен для loader/config.py)
+COPY common/ /app/common/
+
 # Копирование requirements.txt и установка зависимостей
-COPY requirements.txt .
+COPY loader/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Копирование исходного кода
-COPY . .
+# Копирование исходного кода loader
+COPY loader/ .
 
 # Экспонирование порта Streamlit
 EXPOSE 8501
